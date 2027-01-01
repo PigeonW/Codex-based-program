@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>棋格 · 战术练习室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1821;color:#ecf3f6;font:14px/1.55 "Microsoft YaHei",sans-serif;--mint:#62e4bf;--red:#ff807e;--blue:#85c6ff;--dim:#a6b9c8}
+main{max-width:1090px;margin:auto;padding:20px}header,.row,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,p{margin:0}h1{font-size:23px;font-weight:600}h2{font-size:16px}header{margin-bottom:15px}small,.dim,summary{color:var(--dim);font-size:13px}
+header small{letter-spacing:2px;color:var(--mint);font:12px monospace}
+button,select{font:inherit;color:inherit;background:#243546;border:1px solid #35495a;padding:7px 13px;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:enabled:hover{filter:brightness(1.2)}button:focus-visible{outline:3px solid #fbba39;z-index:4}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(326px,37%);gap:22px}
+nav{background:#192735;border-radius:9px;padding:4px;margin-bottom:10px}nav button{flex:1;border:0;background:none;padding:7px 0}nav .active,#go{background:var(--mint);color:#102628;font-weight:bold}
+#map{position:relative;container-type:inline-size;aspect-ratio:1;border-radius:9px;overflow:hidden;isolation:isolate}
+#board{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);height:100%}
+#board button{color:#192736;border:0;position:relative;border-radius:0;padding:0;background:#eceddc;display:grid;place-items:center}
+#board .dark{background:#94aaa8}#board button:before{content:"";position:absolute;inset:0;background:var(--heat);transition:background .13s}
+#board button:hover{filter:brightness(1.07)}
+#board button>*{pointer-events:none}i{position:absolute;left:4%;top:3%;font:1.78cqw Arial;color:#263e47}
+.man{font:9.2cqw/1 "Segoe UI Symbol","DejaVu Sans",serif;position:relative;filter:drop-shadow(0 2px 1px #0003)}
+.white{color:#fffef3;-webkit-text-stroke:.25cqw #172b39}
+#board .selected:after,#board .last:after,#board .threat:after,#board .target:after{content:"";position:absolute;inset:2%;border:.55cqw solid var(--edge);border-radius:8%}
+.selected{--edge:#007f74}.last{--edge:#b47720}.threat{--edge:#e23044}.target{--edge:#00789c}
+mark,em,b,u{position:absolute;font:bold 2.1cqw/1.15 Arial;text-align:center;min-width:2.7cqw;padding:.23cqw;border-radius:50%;background:#415465;color:white;text-decoration:none;z-index:2}
+mark{right:3%;top:4%}.threat mark{background:#c42139}.target mark{background:#006c9a}
+em{top:4%;right:3%;font-size:1.7cqw;min-width:2.2cqw}u{left:3%;bottom:3%;background:#075b95}
+b{left:50%;top:50%;transform:translate(-50%,-50%);font-size:2.7cqw;border:.27cqw solid #fff;min-width:4.2cqw;line-height:3.2cqw;box-shadow:0 1px 4px #14283788}
+.occupied b{left:78%;top:76%}.good{background:#007856}.warn{background:#a15a03}.bad{background:#cd2443}.quiet{background:#566577}
+svg{position:absolute;inset:0;width:100%;pointer-events:none;z-index:1}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px;font-size:13px}.legend span:before{content:attr(data-icon);display:inline-block;width:19px;text-align:center;color:white;border-radius:50%;margin-right:4px;background:var(--c)}
+article,details{background:#182633;border:1px solid #2b3d4c;padding:15px;border-radius:12px;margin-bottom:10px}
+article>*+*,details p{margin-top:9px}.blue{color:var(--blue)}.red{color:var(--red)}.mint{color:var(--mint)}.amber{color:#ffca76}
+#go{flex:1}#why,#forecast{border-left:3px solid var(--mint);padding-left:10px}#forecast{border-color:#ffae73}
+#forecast:empty,#actual:empty,#tip:empty{display:none}
+#metrics>div{margin-top:9px}.bar{display:flex;height:8px;background:#40515d;border-radius:5px;overflow:hidden;margin-top:4px}.bar div{background:#67b9fc;transition:width .18s}.bar div:last-child{background:#ff8b76;margin-left:auto}
+label,summary{cursor:pointer}input{accent-color:var(--mint)}.row{flex-wrap:wrap}
+#tip{width:100%;text-align:left;color:var(--mint)}#detail{min-height:24px}#status{font-weight:bold}
+@media(min-width:900px){main{max-width:min(1090px,calc(150vh - 225px));min-width:900px}}
+@media(max-width:790px){main{padding:10px}section{display:block}header{margin:5px 0 10px}h1{font-size:18px}header small{display:none}button{padding:6px 9px}article{padding:12px}nav button{font-size:13px}.legend{gap:6px}#detail{font-size:12px}aside{margin-top:8px}}
+#lesson{margin-bottom:12px;justify-content:flex-start}#lesson button,#lesson select{padding:5px 10px;font-size:13px}
+#lesson .active{background:#11644e;border-color:#61e4bf}
+#tactic{background:#0f1e2b;border-radius:6px;padding:9px;line-height:1.7}
+#tactic:empty,#back[hidden]{display:none}
+@media(max-width:790px){#lesson{gap:5px}#lesson button,#lesson select{padding:5px}}
+#odds:empty{display:none}#odds div{border-radius:4px;background:linear-gradient(to right,#22505c var(--p),#14212d var(--p));padding:3px 7px;margin-top:4px;font-size:13px}
+#mateBox{border:1px solid #465571;padding:10px;border-radius:8px;background:#111e2a}
+#mateBox[hidden],#walk[hidden]{display:none}
+#mateBox button{padding:4px 8px;font-size:13px}
+#mateBox .routes{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+#mateBox .chosen{outline:2px solid #ffe595}
+.kill{background:#7628ac;color:white}.save{background:#00688c;color:white}.miss{background:#b32243;color:white}
+#board b.kill,#board b.save,#board b.miss{font-size:2.2cqw;border-radius:7px;white-space:nowrap}
+#walk{margin-top:9px}#walk .row{margin-top:7px}
+#walkText{color:#eae1ff}#mateLinks:empty{display:none}
+</style>
+<main>
+<header><div><small>CHESS LAB　/　TACTICS</small><h1>棋格 · 战术练习室</h1></div>
+<div class="actions"><button id="back" hidden>返回对局</button><button id="undo">悔棋</button><button id="reset">新对局</button></div></header>
+<div class="row" id="lesson"><label>黑方难度 <select id="mode"><option value="easy">入门</option><option value="medium" selected>进阶</option><option value="hard">挑战</option></select></label>
+<label>风格 <select id="style"><option value="calm">稳健</option><option value="balanced" selected>均衡</option><option value="bold">强攻</option></select></label>
+<span class="dim">战术示例</span><button id="deep">连杀</button><button id="attack">做杀</button><button id="defend">防杀</button><button id="demo">漏防</button><button id="trade">象换兵</button></div>
+<section><div>
+<nav><button id="s0">① 当前局面</button><button id="s1">② 我走之后</button><button id="s2">③ 反击预演</button></nav>
+<div id="map"><div id="board"></div><svg viewBox="0 0 800 800" aria-hidden="true"><defs></defs><g id="lines"></g></svg></div>
+<div class="legend" id="legend"><span data-icon="杀" style="--c:#7628ac">强制杀</span><span data-icon="解" style="--c:#00688c">解杀</span><span data-icon="漏" style="--c:#b32243">漏防</span>
+<span data-icon="✓" style="--c:#007856">有利</span><span data-icon="·" style="--c:#566577">作用暂不明显</span><span data-icon="?" style="--c:#a15a03">慎走</span><span data-icon="×" style="--c:#cd2443">失误风险</span>
+<span class="red">红框 ! 我方受威胁</span><span class="blue">蓝框 ◎ 可攻黑子</span></div>
+<div id="detail" class="dim"></div>
+</div>
+<aside>
+<article>
+<div class="row"><span id="status" class="mint">正在铺设棋盘…</span><label><input id="coach" type="checkbox" checked>教练</label></div>
+<p class="dim" id="actual"></p>
+<div id="mateBox" hidden>
+<strong id="mateHeading"></strong><div id="mateLinks"></div>
+<div id="walk" hidden><div id="walkText" aria-live="polite"></div>
+<div class="row"><button id="prevMate">上一步</button><small id="walkCount"></small><button id="nextMate">下一步</button></div></div>
+</div><div id="why" aria-live="polite"></div><div id="tactic"></div><div id="forecast"></div>
+<div class="actions"><button id="cancel">取消试走</button><button id="go" disabled>确认走子</button></div>
+<div id="odds"></div><button id="tip"></button><p class="dim" id="explain">遇到将军或做杀时，最多推演进攻方四步。做杀表示对手不防就会被将死，仍可能被化解。</p>
+</article>
+<article><div class="row"><h2>战场变化</h2><small id="phase"></small></div>
+<div id="metrics"></div><p class="dim" id="alerts"></p>
+</article>
+<article>
+<div class="row"><h2>影响力图层</h2><select id="layer"><option value="all">全局潜力</option><option value="direct">即时控制</option><option value="piece">单子推演</option><option value="off">关闭底色</option></select></div>
+<p id="key" class="dim"></p><p class="dim" id="roles">白子右上角的绿色 ◆ 表示有值得试的走法，灰点表示暂无明显收益，短横表示不能动。</p>
+</article>
+<details><summary>走棋规则与提示说明</summary>
+<p>你执白先走。点白子，再点彩色落点，确认后黑方自动走棋。王被攻击叫将军，无法解围即将死。三次重复自动和棋。</p>
+<p>兵向前走、斜吃，首步可走两格。马走日字、可跳子，象走斜线，车走直线，后兼有两者，王每次走一格。</p>
+<p>红蓝框表示若轮到该方，它能合法吃子。被攻击也可能有保护。图层包含受牵制棋子的几何控制，不能单凭底色判断能否吃子。</p>
+<p>三档共享防杀检查。能解杀时，漏杀的走法不会进入抽选。入门用位置表，进阶用 80 局模型，挑战还会计算回应、回吃和连续强杀。每步从候选中按分数和风格抽取。强攻提高将军、做杀、吃子和攻击大子的相对概率。只有一个候选时必走该步。切换后从黑方下一步生效。</p><p>兵升变为 <select id="promo"><option value="q">后</option><option value="r">车</option><option value="b">象</option><option value="n">马</option></select></p>
+</details></aside></section></main>
+<script>
+const $=id=>document.getElementById(id), sq=i=>'abcdefgh'[i%8]+(1+(i>>3))
+const idx=s=>'abcdefgh'.indexOf(s[0])+8*(Number(s[1])-1)
+const white=p=>p&&p===p.toUpperCase()
+const name=(f,i)=>f.pieces[i]?(white(f.pieces[i])?'白':'黑')+'王后车象马兵'['kqrbnp'.indexOf(f.pieces[i].toLowerCase())]+' '+sq(i):sq(i)
+const marks={good:'✓',quiet:'·',warn:'?',bad:'×'}, grades={good:'有利',quiet:'平稳',warn:'慎走',bad:'失误风险'}
+let previousFrame=null, savedGame=null, lesson='',requestId=0
+let d,src='',pick='',hover='',stage=0,busy=false,focusCell=-1
+const cells=[]
+function clearOdds(){requestId++;$('odds').innerHTML=''}
+async function forecastOdds(){
+ clearOdds()
+ if(!pick||!$('coach').checked||d.hints[pick].after.end)return
+ const id=requestId
+ $('odds').innerHTML='<small>正在估计黑方应对概率…</small>'
+ try{
+  const body={history:[...d.history,pick],preview:true,level:$('mode').value,style:$('style').value}
+  const res=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const pool=await res.json()
+  if(id!==requestId)return
+  $('odds').innerHTML='<small>黑方防杀筛选后的概率 · 最多列前三项</small>'+pool.map(x=>{
+    const p=(100*x.prob).toFixed(1)+'%'
+    return '<div class="row" style="--p:'+p+'"><span>'+x.label+' · '+x.kind+'</span><strong>'+p+'</strong></div>'
+  }).join('')
+ }catch(e){if(id===requestId)$('odds').textContent='概率暂不可用'}
+}
+function clearPick(){clearOdds();src=pick=hover='';stage=0;focusCell=-1}
+async function load(history=[],ai=false){
+ if(busy)return
+ busy=true;$('status').textContent='正在计算…';$('go').disabled=true
+ try{
+  let r=await fetch('/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({history,ai,level:$('mode').value,style:$('style').value})})
+  if(!r.ok)throw Error()
+  const next=await r.json();previousFrame=ai?d.now:null;d=next;clearPick();busy=false;draw()
+ }catch(e){busy=false;$('status').textContent='连接中断，请重启练习室'}
+}
+function moveAt(i){
+ if(!src)return ''
+ let m=src+sq(i)
+ if(d.hints[m+$('promo').value])m+=$('promo').value
+ return d.hints[m]?m:''
+}
+function select(m,step=1){src=m.slice(0,2);pick=m;stage=step;hover='';focusCell=-1;draw();forecastOdds()}
+function click(i){
+ if(!d||busy||d.now.end)return
+ let m=moveAt(i)
+ if(m)return select(m)
+ let previous=src;clearPick()
+ if(white(d.now.pieces[i])&&sq(i)!==previous)src=sq(i)
+ focusCell=i;draw()
+}
+for(let j=0;j<64;j++){
+ const i=j^56,el=document.createElement('button')
+ cells[i]=el;el.id='cell-'+sq(i)
+ el.onclick=()=>click(i)
+ el.onmouseenter=()=>{
+  if(!d||busy)return
+  focusCell=i;hover=pick?'':moveAt(i);draw()
+ }
+ $('board').append(el)
+}
+$('board').onmouseleave=()=>{if(d&&!busy){focusCell=-1;hover='';draw()}}
+function arrow(m,color,dash=false){
+ if(!m)return ''
+ const point=s=>{let i=idx(s);return [100*(i%8)+50,750-100*(i>>3)]}
+ let [x,y]=point(m),[a,b]=point(m.slice(2))
+ let angle=Math.atan2(b-y,a-x)*180/Math.PI,len=Math.hypot(b-y,a-x)-24
+ return '<g transform="translate('+x+' '+y+') rotate('+angle+')" opacity=".92"><path d="M 12 0 H '+(len-17)+'" stroke="'+color+'" stroke-width="10" '+(dash?'stroke-dasharray="13 7"':'')+'/><path d="M '+len+' 0 l -24 -17 v 34 z" fill="'+color+'"/></g>'
+}
+function heat(f,i,from){
+ let layer=$('layer').value
+ if(layer==='off')return 'transparent'
+ if(layer==='piece'){
+  let n=f.routes[from]?.findIndex(a=>a.includes(i))??-1
+  return ['#00be9b99','#359ff492','#985fe868'][n]||'transparent'
+ }
+ let h=layer==='all'?f.h:f.direct,a=h[1][i]-h[0][i]
+ return 'rgba('+(a>0?'55,148,248':'231,84,50')+','+Math.min(.6,.24*Math.abs(a))+')'
+}
+function metrics(f,base){
+ const count=(x,k)=>x.direct[k].filter(Boolean).length
+ const center=(x,k)=>[27,28,35,36].filter(i=>x.direct[k][i]).length
+ const risk=(x,k)=>Object.keys(x.danger[k]).length
+ const diff=(v,p)=>v===p?'':(v>p?' ↑':' ↓')+Math.abs(v-p)
+ $('metrics').innerHTML=[['控制格',count,64],['中心四格',center,4],['受攻棋子',risk,16]].map(([label,fn,max])=>{
+  let w=fn(f,1),b=fn(f,0),sum=Math.max(w+b,max)
+  return '<div><div class="row"><span class="blue">白 '+w+diff(w,fn(base,1))+'</span><strong>'+label+'</strong><span class="red">黑 '+b+diff(b,fn(base,0))+'</span></div><div class="bar"><div style="width:'+100*w/sum+'%"></div><div style="width:'+100*b/sum+'%"></div></div></div>'
+ }).join('')
+ let alerts=[]
+ for(let k of [1,0])for(let [s,list] of Object.entries(f.danger[k]))alerts.push(name(f,list[0])+' → '+name(f,+s))
+ $('alerts').textContent=(f.end|| (f.check!=null?name(f,f.check)+' 正被将军':''))+' '+(alerts.join(' · ')||'双方暂时都没有可直接吃掉的棋子。')
+}
+const tagStyle={'杀':'kill','解杀':'save','漏防':'miss','做杀':'kill'}
+function showMate(teach,h,step){
+ const entries=Object.entries(d.hints).filter(([,x])=>x.tag)
+ const wins=entries.filter(([,x])=>x.tag==='杀').sort((a,b)=>b[1].score-a[1].score)
+ const saves=entries.filter(([,x])=>x.tag==='解杀').sort((a,b)=>b[1].score-a[1].score)
+ const leaks=entries.filter(([,x])=>x.tag==='漏防')
+ const risk=d.now.dangerMate
+ const frames=pick&&h?.frames
+ $('mateBox').hidden=!teach||!(wins.length||risk||h?.tag||leaks.length)
+ if($('mateBox').hidden)return
+ $('mateHeading').textContent=wins.length?'杀棋 · 已验证 '+wins.length+' 种起手':risk?'解杀 · 黑方有 '+d.now.threatLength+' 步内杀棋威胁':h?.tag==='做杀'?'做杀 · 黑方仍能防守':'漏防 · 这些走法会被将死'
+ function links(list,title){
+  if(!list.length)return ''
+  return '<div class="routes">'+list.map(([k,x])=>{
+   const label=title==='杀'?Math.ceil(x.path.length/2)+' 步杀':title
+   return '<button data-route="'+k+'" class="'+tagStyle[x.tag]+(pick===k?' chosen':'')+'">'+label+' '+k.slice(0,2)+'→'+k.slice(2)+'</button>'
+  }).join('')+'</div>'
+ }
+ $('mateLinks').innerHTML=links(wins,'杀')+links(saves,'解杀')+links(leaks.slice(0,2),'漏防')
+ $('walk').hidden=!frames
+ if(frames){
+  const cur=frames[step-1]
+  $('walkText').textContent=cur?cur.label+' · '+cur.why:'起始局面 · 沿一条已验证路线逐步预演，不会落子。'
+  $('walkCount').textContent='推演 '+step+' / '+frames.length
+  $('prevMate').disabled=!step;$('nextMate').disabled=step===frames.length
+ }
+}
+$('mateLinks').onclick=e=>{const k=e.target.dataset.route;if(k&&!busy){$('promo').value=k[4]||$('promo').value;select(k)}}
+$('prevMate').onclick=()=>{if(stage>0){stage--;draw()}}
+$('nextMate').onclick=()=>{if(stage<d.hints[pick]?.frames?.length){stage++;draw()}}
+function draw(){
+ if(!d)return
+ const teach=$('coach').checked,m=pick||hover,h=d.hints[m],step=hover?1:stage
+ const frame=h?.frames?.[step-1]
+ const f=frame?frame.board:step===2?h.counter:step===1?h.after:d.now
+ const base=step>2?h.frames[step-2].board:step===2?h.after:step===1||m?d.now:previousFrame||d.now
+ const from=step?idx((frame?.move||m).slice(2)):src?idx(src):-1
+ const layer=$('layer').value
+ let available=Object.entries(d.hints).filter(([k])=>k.length===4||k[4]===$('promo').value)
+ for(let i=0;i<64;i++){
+  const el=cells[i],s=sq(i),p=f.pieces[i],dest=moveAt(i),side=white(p)?1:0
+  let cls=(i+(i>>3))%2?'':'dark',bad=f.check===i||f.danger[side][i]
+  let html='<i>'+s+'</i>'
+  if(p){
+   cls+=' occupied'
+   html+='<span class="man '+(side?'white':'')+'">'+'♚♛♜♝♞♟'['kqrbnp'.indexOf(p.toLowerCase())]+'</span>'
+   if(teach&&bad){
+    cls+=side?' threat':' target'
+    html+='<mark>'+(f.check===i?'王':side?'!':'◎')+'</mark>'
+   }else if(teach&&!step&&side&&!src&&!f.end){
+    let moves=available.filter(([k])=>k.startsWith(s))
+    let useful=moves.some(([,v])=>v.grade==='good')
+    html+='<em class="'+(useful?'good':'quiet')+'">'+(useful?'◆':moves.length?'·':'–')+'</em>'
+   }
+  }
+  if(i===from)cls+=' selected'
+  if((!m&&d.history.at(-1)?.match(/../g)?.includes(s))||(step===2&&h.reply.slice(2,4)===s))cls+=' last'
+  if(dest&&(!step||(!pick&&m!==dest))){
+   let g=teach?d.hints[dest].grade:'quiet'
+   const tag=teach&&d.hints[dest].tag
+   html+='<b class="'+(tag?tagStyle[tag]:g)+'">'+(tag?({'杀':'杀','解杀':'解','漏防':'漏','做杀':'攻'})[tag]:marks[g])+'</b>'
+  }
+  if(teach&&step){
+   let k=step%2
+   let change=Number(!!f.direct[k][i])-Number(!!base.direct[k][i])
+   if(change)html+='<u style="background:'+(k?'#075b95':'#a53a20')+'">'+(change>0?'+':'−')+'</u>'
+  }
+  el.className=cls;el.style.setProperty('--heat',heat(f,i,from))
+  if(el.innerHTML!==html)el.innerHTML=html
+  el.setAttribute('aria-label',name(f,i)+(dest&&teach?' '+grades[d.hints[dest].grade]:''))
+ }
+ $('lines').innerHTML=m?arrow(m,'#007a60')+(teach&&step&&h.reply?arrow(h.reply,'#ca3c20',step===1):''):arrow(d.history.at(-1),'#b36a10')
+ if(teach){
+  for(let side of [0,1]){
+   for(let [target,sources] of Object.entries(f.danger[side])){
+    for(let a of sources){
+     if(+target===f.check||focusCell===+target||a===focusCell||(a===from&&!h?.plan))
+      $('lines').innerHTML+=arrow(sq(a)+sq(+target),side?'#e42248':'#126292',true)
+    }
+   }
+  }
+  const risk=d.now.dangerMate
+  if(!step&&risk)$('lines').innerHTML+=arrow(risk,'#e42248',true)
+  if(step===1&&h.shield&&risk)$('lines').innerHTML=arrow(risk,'#cf2449',true)+arrow(m,'#00688c')
+  if(step===1&&h.plan&&!h.shield)$('lines').innerHTML+=arrow(h.plan,'#7c22b9',true)
+  if(step===2&&h.follow)$('lines').innerHTML+=arrow(h.follow,'#7c22b9',true)
+ }
+ if(frame&&teach){
+  $('lines').innerHTML=arrow(frame.move,step%2?'#7523bb':'#c24219')
+  if(f.check!=null)for(let s of f.danger[step%2?0:1][f.check]||[])$('lines').innerHTML+=arrow(sq(s)+sq(f.check),'#cb123c',true)
+  if(step<h.path.length)$('lines').innerHTML+=arrow(h.path[step],step%2?'#c24219':'#7523bb',true)
+ }
+ showMate(teach,h,step)
+ for(let k=0;k<3;k++){
+  $('s'+k).className=step===k?'active':''
+  $('s'+k).disabled=k>0&&(!pick||k===2&&(!h?.counter||!teach))
+ }
+ $('go').disabled=!pick||busy||step>2;$('cancel').disabled=!src;$('undo').disabled=!d.history.length
+ $('go').textContent=step>2?'推演中，返回第②步落子':pick?'确认 '+pick.slice(0,2)+' → '+pick.slice(2,4):'确认走子'
+ $('status').textContent=d.now.end||(d.now.check!=null?'白王被将军，请先解围':(pick?'试走中 · 尚未落子':hover?'悬停预览':'白方行动 · 第 '+(1+d.history.length/2)+' 回合'))
+ $('actual').textContent=d.msg?'上一步　'+d.msg:''
+ let info=f.end||'选一枚白子，悬停预览，点击落点锁定。'
+ if(h)info='<strong>'+h.label+'</strong>'+(teach?'<br>'+grades[h.grade]+' · '+h.reason+(h.notes.length?'<br>'+h.notes.join('。'):''):'')
+ else if(src)info=name(d.now,idx(src))+'　'+(available.some(([k])=>k.startsWith(src))?'点落点锁定试走，再切换上方三个局面。':'当前没有合法走法，请换一枚棋子。')
+ if(lesson==='demo'&&d.history.length===2&&m==='g2g4'&&teach)info+='<br>f2 已让开斜线，g 兵又越过了能挡住黑后的 g3。'
+ if(lesson==='trade'&&d.history.length===14&&m==='c4e6'&&teach)info+='<br>象换兵会亏。f3 的马看似危险，但黑后吃马后，白后可从 d1 吃回黑后。'
+ if(lesson==='defend'&&!step&&m==='g2g3'&&teach)info+='<br>点「我走之后」查看白兵如何封住斜线。'
+ if(lesson==='attack'&&d.history.length===4&&m==='d1h5'&&teach)info+='<br>白象 c4 保护 f7，黑王不能吃掉攻入 f7 的白后。'
+ let alert='',risk=d.now.dangerMate
+ if(risk&&!step)alert='<span class="red">防杀 · 红虚线</span>　若不防，黑方 '+risk.slice(0,2)+' → '+risk.slice(2)+' 起手可在 '+d.now.threatLength+' 步内将死白王。'
+ if(step===1&&h.shield)alert='<span class="blue">解杀</span>　'+h.shield
+ if(step===1&&h.plan&&!h.shield&&!frame)alert='<span class="mint">做杀 · 紫虚线</span>　下一步的将死威胁。切到「反击预演」检查能否挡住。'
+ if(step===2&&h.plan&&!frame&&!f.end)alert='这条回应化解了一步杀。再看黑王周围有哪些空格。'
+ if(step&&!frame&&h.line.length)alert+=(alert?'<br>':'')+(h.score===99990?'将死路线':'后续吃子示例')+'　'+h.line.join('，')+(step===2?'。紫虚线是下一步。':'')
+ if(!step&&!alert&&!src&&!f.end)alert=({easy:'入门 · 看当前走法，选择更分散。',medium:'进阶 · 用训练模型选点。',hard:'挑战 · 计算回应和回吃，优先走强制杀。'})[$('mode').value]+' 各档先防杀，再按风格选招。'
+ $('tactic').innerHTML=teach?alert:''
+ if(teach&&frame&&step>1)info=h.reason
+ $('odds').hidden=!!frame&&step>1
+ $('why').innerHTML=info
+ $('why').style.borderColor=teach&&h?.grade==='bad'?'var(--red)':'var(--mint)'
+ $('forecast').innerHTML=teach&&h?.reply&&!frame?'<strong class="amber">预演　'+h.replyLabel+'</strong><br>'+(h.counter.end||h.consequences.join('。')||'对方重新布置了控制范围。')+'<br><small>橙色箭头是要防的一种回应，实战可能不同。</small>':''
+ $('tip').textContent=teach&&d.best?(['warn','bad'].includes(d.hints[d.best].grade)?'相对少损　':'试走建议　')+d.hints[d.best].label+'　↗':''
+ for(let id of ['explain','roles','legend','metrics','alerts'])$(id).style.display=teach?'':'none'
+ $('phase').parentElement?.parentElement?.toggleAttribute('hidden',!teach)
+ $('phase').textContent=step>2?'相较推演上一步':[previousFrame&&!m?'相较上轮开始':'当前双方','相较落子前','相较白方走后'][step]
+ metrics(f,base)
+ $('key').innerHTML=layer==='piece'?'选中白子后，<span class="mint">绿为当前控制</span>，<span class="blue">蓝为走一步新增</span>，紫为两步新增。其余棋子暂不动。':layer==='off'?'已关闭棋盘底色。':'<span class="blue">蓝底白强</span> · <span class="red">红底黑强</span>　'+(layer==='all'?'计入未来一、两步的控制，分别按 40% 和 16% 折算。':'只显示当前直接控制。')
+ let i=focusCell
+ $('detail').textContent=frame&&teach?'实线表示本步，虚线表示下一步示例，红虚线表示将军。':i>=0?name(f,i)+'　直接控制　白 '+f.direct[1][i]+' / 黑 '+f.direct[0][i]+'　含潜力　白 '+f.h[1][i]+' / 黑 '+f.h[0][i]:step?'＋ / − 标出刚行动一方新增 / 失去的直接控制格。':'指向棋格查看双方控制；选“单子推演”查看一枚棋的未来路线。'
+}
+$('go').onclick=()=>pick&&load([...d.history,pick],true)
+const samples={
+ deep:['d2d4 b7b6 e2e4 e7e6 b1c3 b8c6 f1b5 c6a5 g1f3 g7g5 c1g5 f7f6 g5f4 f8e7 e1g1 e7f8 f1e1 f8g7 b2b4 a5b7 e4e5 f6e5 d4e5 a8b8 f3g5 d8e7 d1h5 e8f8 g5h7 h8h7 h5h7 e7b4 f4d2 g8e7 a1b1 b4a3 b1b3 a3c5 d2f4 g7e5 e1e5 e7d5 c3d5 b8a8','f4h6',1],
+ attack:['e2e4 e7e5 f1c4 b8c6','d1h5',1],
+ defend:['e2e4 e7e5 b1c3 f8c5 d2d3 d8h4','g2g3',0],
+ demo:['f2f3 e7e5','g2g4',2],
+ trade:['d2d4 e7e6 e2e4 f8b4 c2c3 b4d6 g1f3 c7c6 f1c4 d8a5 b2b4 a5h5 g2g4 h5g4','c4e6',2]
+}
+function setLesson(id){
+ lesson=id;$('back').hidden=!id
+ for(let k in samples)$(k).className=id===k?'active':''
+}
+$('reset').onclick=()=>{
+ if(busy)return
+ savedGame=null;setLesson('');return load()
+}
+for(let id in samples)$(id).onclick=async()=>{
+ if(busy||!d)return
+ if(!savedGame)savedGame={history:d.history,coach:$('coach').checked}
+ setLesson(id);$('coach').checked=true
+ let [moves,m,phase]=samples[id];await load(moves.split(' '))
+ if(d.hints[m])select(m,phase)
+}
+$('back').onclick=()=>{
+ if(busy||!savedGame)return
+ let save=savedGame;savedGame=null;setLesson('');$('coach').checked=save.coach;return load(save.history)
+}
+for(let id of ['mode','style'])$(id).onchange=()=>{if(d){draw();forecastOdds()}}
+$('undo').onclick=()=>load(d.history.slice(0,d.history.length%2?-1:-2))
+$('tip').onclick=()=>select(d.best)
+$('cancel').onclick=()=>{clearPick();draw()}
+for(let k=0;k<3;k++)$('s'+k).onclick=()=>{stage=k;draw()}
+$('layer').onchange=draw
+$('coach').onchange=()=>{if(stage>=2)stage=1;draw();forecastOdds()}
+$('promo').onchange=()=>{clearPick();draw()}
+document.onkeydown=e=>{if(e.key==='Escape')$('cancel').click()}
+load()
+</script></html>

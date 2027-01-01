@@ -1,0 +1,10 @@
+﻿棋格练习室 | Windows 10/11 x64 便携版
+
+1. 右键 ZIP，选择“全部解压”。请保留 app 文件夹与 play.cmd 的相对位置。
+2. 双击 play.cmd，浏览器会自动打开棋盘。不要直接打开 index.html。
+3. 如果浏览器没有自动打开，把窗口内 http://127.0.0.1 开头的整行网址复制到浏览器。
+4. 下棋时保持命令窗口开启。退出时关闭命令窗口和棋盘页面。
+
+无需安装 Python、NumPy 或 Node.js。游戏离线运行，服务仅监听本机。
+本包包含 Python 3.12.10、NumPy 2.1.3、chess 和 Sunfish 及其许可。
+源码位于 app，Python 许可见 app/runtime/LICENSE.txt，NumPy 许可在对应的 dist-info 目录。

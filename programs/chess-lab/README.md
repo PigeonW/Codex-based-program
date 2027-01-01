@@ -1,8 +1,17 @@
 # ChessLab · 棋格练习室
 
-[返回程序列表](../../README.md) · [下载 Windows x64 便携包](ChessLab-Windows-x64.zip)
+[返回程序列表](../../README.md) · [源码阅读指南](source/) · [浏览全部程序代码](source/app/)
 
 在浏览器中执白练习国际象棋。可在落子前比较候选走法，用教练提示和热力图查看攻防变化，也可关闭辅助自行判断。
+
+## 单独下载 ChessLab
+
+| 用途 | 下载 | 运行条件 |
+| --- | --- | --- |
+| 直接下棋 | [Windows x64 便携包 · 21.4 MiB](ChessLab-Windows-x64.zip?raw=true) | 完整解压后双击 `play.cmd`，已含运行环境 |
+| 阅读或修改代码 | [源码 ZIP](ChessLab-source.zip?raw=true) | 自备 Python 3.12 和 NumPy 2.1.3，按[源码指南](source/)运行 |
+
+两个下载包都只包含 ChessLab。若链接打开文件预览页，点击 **Download raw file**。想在线了解程序，可以从 [白兵走 e4 的完整流程](source/) 开始。
 
 ## 开始一局
 
@@ -29,12 +38,14 @@
 
 ## 验证下载
 
-在下载目录运行 PowerShell 命令，核对 SHA-256。
+在下载目录运行 PowerShell 命令，核对所下载文件的 SHA-256。
 
 ```powershell
-Get-FileHash .\ChessLab-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\ChessLab-*.zip -Algorithm SHA256
 ```
 
-`C754C006BFE8F898847CB62906D8E1C1150E54EE511B3A23D959789BC8B7BFAA`
+便携包 `C754C006BFE8F898847CB62906D8E1C1150E54EE511B3A23D959789BC8B7BFAA`
+
+源码包 `5FA15857F08D7C3D782EE73C63A06DD4D2071DCEEEB7935B9A949CDB28E5C501`
 
 功能自检可从初始局面将白兵从 e2 走到 e4，确认后检查黑方是否应答、棋盘和热力图是否更新。
